@@ -8,35 +8,40 @@
 <meta property="og:title" content="Una lista en wannit"><meta property="og:description" content="Ideas para regalar, guardadas con wannit. Ábrela para ver cada producto en su tienda.">
 <meta property="og:url" content="https://martinzg16.github.io/wannit/lista/"><meta name="theme-color" content="#075056">
 <link rel="icon" href="icons/wannit-32.png">
+<link rel="preload" href="fonts/archivo-800.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="share-view.css">
 <script type="module" src="share-view.js"></script>
 </head>
 <body>
 <header class="sv-header">
   <a class="sv-brand" href="https://martinzg16.github.io/wannit/" target="_blank" rel="noopener"><img src="brand/wannit-header.png" alt="wannit" width="140" height="30"></a>
-  <a class="sv-cta-link" href="https://martinzg16.github.io/wannit/#instalar" target="_blank" rel="noopener">Haz tu propia lista ↗</a>
+  <a class="sv-link" href="https://martinzg16.github.io/wannit/#instalar" target="_blank" rel="noopener">Crea la tuya <span aria-hidden="true">↗</span></a>
 </header>
 <main class="sv-shell">
-  <p id="sv-loading" class="sv-muted">Abriendo la lista…</p>
+  <p id="sv-loading" class="sv-loading" role="status">Abriendo la lista…</p>
   <section id="sv-list" hidden>
     <div class="sv-hero">
-      <p id="sv-kicker" class="sv-kicker"></p>
-      <h1 id="sv-title"></h1>
-      <blockquote id="sv-message" hidden></blockquote>
-      <p id="sv-meta" class="sv-muted"></p>
+      <p id="sv-kicker" class="sv-mono"></p>
+      <h1 id="sv-title" class="sv-display"></h1>
+      <p id="sv-message" class="sv-message" hidden></p>
+      <p id="sv-meta" class="sv-meta"></p>
     </div>
-    <p class="sv-tip">Pulsa <strong>Ver en la tienda</strong> para comprarlo. Los precios son los de cuando se guardó y pueden haber cambiado.</p>
     <div id="sv-grid" class="sv-grid"></div>
   </section>
   <section id="sv-error" class="sv-error" hidden>
-    <img src="illustrations/lamp.svg" alt="" width="120" height="120">
-    <h1>ESTE ENLACE NO ESTÁ COMPLETO.</h1>
-    <p>Puede que se haya cortado al copiarlo. Pide a quien te lo envió que lo comparta de nuevo desde wannit.</p>
+    <div class="sv-error-art"><img src="illustrations/lamp.svg" alt="" width="108" height="108"></div>
+    <h1 class="sv-display">Este enlace<br>llegó cortado<span class="sv-dot" aria-hidden="true">.</span></h1>
+    <p>Pasa a veces al copiarlo. Pide a quien te lo envió que lo comparta otra vez desde wannit.</p>
+    <a class="sv-button sv-button-lg" href="https://wa.me/?text=Hola%2C%20el%20enlace%20de%20tu%20lista%20de%20wannit%20me%20ha%20llegado%20cortado.%20%C2%BFMe%20lo%20puedes%20enviar%20otra%20vez%3F" target="_blank" rel="noopener noreferrer" aria-describedby="sv-error-hint">Pedir el enlace de nuevo</a>
+    <p id="sv-error-hint" class="sv-hint">Abre WhatsApp con un mensaje listo para enviar.</p>
   </section>
   <footer class="sv-footer">
     <img src="brand/wannit-symbol.png" alt="" width="44" height="44">
-    <div><h2>¿TE TOCA A TI?</h2><p>Guarda lo que te gusta de cualquier tienda y compártelo en un enlace. Gratis y sin cuenta.</p></div>
-    <a class="sv-button" href="https://martinzg16.github.io/wannit/#instalar" target="_blank" rel="noopener">Probar wannit ↗</a>
+    <div>
+      <h2 class="sv-display">¿Te toca a ti?</h2>
+      <p class="sv-hint">Guarda lo que te gusta de cualquier tienda y compártelo en un enlace. Gratis y sin cuenta.</p>
+    </div>
+    <a class="sv-link" href="https://martinzg16.github.io/wannit/#instalar" target="_blank" rel="noopener">Probar wannit <span aria-hidden="true">↗</span></a>
   </footer>
 </main>
 </body>
