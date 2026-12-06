@@ -3,6 +3,8 @@
 export const SHARE_BASE = 'https://martinzg16.github.io/wannit/lista/';
 export const SHARE_VERSION = 1;
 export const LIMITS = { items: 60, title: 250, list: 80, from: 40, message: 280, notes: 300, url: 2000 };
+// Occasion keys the page knows how to theme (see share-theme.js). Unknown ones are dropped.
+export const OCCASION_KEYS = ['navidad', 'cumple', 'boda', 'porque-si'];
 const PREFIX = 'v1.';
 const TRACKING = /^(utm_[a-z]+|fbclid|gclid|gbraid|wbraid|dclid|msclkid|mc_[a-z]+|_ga|_gl|igshid)$/i;
 
@@ -20,7 +22,7 @@ const price = value => typeof value === 'number' && Number.isFinite(value) && va
 const currency = value => /^[A-Z]{3}$/.test(String(value ?? '')) ? value : 'EUR';
 
 /** Builds the minimal payload: only what a gift-giver needs. No ids, dates of saving, alerts or categories. */
-export function buildPayload({ listName, from = '', message = '', items = [], prices = true, notes = true, now = new Date() }) {
+export function buildPayload({ listName, from = '', message = '', items = [], prices = true, notes = true, occasion = '', favorite = null, now = new Date() }) {
   const shared = items.filter(item => item && !item.purchased && cleanShopUrl(item.url)).slice(0, LIMITS.items).map(item => {
     const entry = { n: text(item.title, LIMITS.title) || 'Producto', u: cleanShopUrl(item.url) };
     if (prices) {
@@ -29,25 +31,30 @@ export function buildPayload({ listName, from = '', message = '', items = [], pr
     }
     const image = safeUrl(item.image); if (image && image.length <= LIMITS.url) entry.g = image;
     const note = notes ? text(item.notes, LIMITS.notes) : ''; if (note) entry.t = note;
+    if (favorite && item.id === favorite) entry.h = 1;
     return entry;
   });
   const payload = { v: SHARE_VERSION, l: text(listName, LIMITS.list) || 'Mi lista', d: now.toISOString().slice(0, 10), i: shared };
   const author = text(from, LIMITS.from); if (author) payload.f = author;
   const note = text(message, LIMITS.message); if (note) payload.m = note;
+  if (OCCASION_KEYS.includes(occasion)) payload.k = occasion;
   return payload;
 }
 
 /** Validates anything decoded from a URL: it comes from whoever wrote the link. */
 export function sanitizePayload(raw) {
   if (!raw || typeof raw !== 'object' || raw.v !== SHARE_VERSION || !Array.isArray(raw.i)) throw new Error('invalid');
+  let favorite = false;
   const items = raw.i.slice(0, LIMITS.items).map(item => {
     const u = cleanShopUrl(item?.u); if (!u) return null;
     const entry = { title: text(item.n, LIMITS.title) || 'Producto', url: u, price: price(item.p), currency: currency(item.c), originalPrice: price(item.o), image: safeUrl(item.g), notes: text(item.t, LIMITS.notes) };
     if (entry.price === null || entry.originalPrice === null || entry.originalPrice <= entry.price) entry.originalPrice = null;
+    entry.favorite = item.h === 1 && !favorite; if (entry.favorite) favorite = true; // only the first one counts
     return entry;
   }).filter(Boolean);
   const date = /^\d{4}-\d{2}-\d{2}$/.test(raw.d) ? raw.d : '';
-  return { listName: text(raw.l, LIMITS.list) || 'Una lista', from: text(raw.f, LIMITS.from), message: text(raw.m, LIMITS.message), date, items };
+  const occasion = OCCASION_KEYS.includes(raw.k) ? raw.k : '';
+  return { listName: text(raw.l, LIMITS.list) || 'Una lista', from: text(raw.f, LIMITS.from), message: text(raw.m, LIMITS.message), date, occasion, items };
 }
 
 const toBase64Url = bytes => { let binary = ''; for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };

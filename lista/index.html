@@ -6,7 +6,7 @@
 <title>Una lista en wannit</title>
 <meta name="description" content="Ideas para regalar, guardadas con wannit.">
 <meta property="og:title" content="Una lista en wannit"><meta property="og:description" content="Ideas para regalar, guardadas con wannit. Ábrela para ver cada producto en su tienda.">
-<meta property="og:url" content="https://martinzg16.github.io/wannit/lista/"><meta name="theme-color" content="#075056">
+<meta property="og:url" content="https://martinzg16.github.io/wannit/lista/"><meta name="theme-color" content="#f3ede3">
 <link rel="icon" href="icons/wannit-32.png">
 <link rel="preload" href="fonts/archivo-800.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="share-view.css">
@@ -15,18 +15,37 @@
 <body>
 <header class="sv-header">
   <a class="sv-brand" href="https://martinzg16.github.io/wannit/" target="_blank" rel="noopener"><img src="brand/wannit-header.png" alt="wannit" width="140" height="30"></a>
-  <a class="sv-link" href="https://martinzg16.github.io/wannit/#instalar" target="_blank" rel="noopener">Crea la tuya <span aria-hidden="true">↗</span></a>
+  <a class="sv-link" href="https://martinzg16.github.io/wannit/#instalar" target="_blank" rel="noopener"><span class="sv-wide">Haz tu propia lista</span><span class="sv-narrow">Haz la tuya</span> <span aria-hidden="true">↗</span></a>
 </header>
 <main class="sv-shell">
   <p id="sv-loading" class="sv-loading" role="status">Abriendo la lista…</p>
   <section id="sv-list" hidden>
     <div class="sv-hero">
-      <p id="sv-kicker" class="sv-mono"></p>
-      <h1 id="sv-title" class="sv-display"></h1>
-      <p id="sv-message" class="sv-message" hidden></p>
+      <div class="sv-hero-text">
+        <div class="sv-hero-mark"><span id="sv-seal"></span><p id="sv-kicker" class="sv-kick"></p></div>
+        <h1 id="sv-title" class="sv-display"></h1>
+        <p id="sv-intro" class="sv-intro"></p>
+      </div>
+      <figure id="sv-note" class="sv-note-card sv-paper" hidden>
+        <span class="sv-tape" aria-hidden="true"></span>
+        <blockquote id="sv-message" class="sv-serif"></blockquote>
+        <figcaption id="sv-signature" class="sv-serif"></figcaption>
+      </figure>
+    </div>
+    <hr class="sv-rule">
+    <div class="sv-toolbar">
+      <div id="sv-budget" class="sv-budget" role="group" aria-label="Filtrar por presupuesto" hidden><span class="sv-kick">Presupuesto</span><div id="sv-budget-pills" class="sv-pills"></div></div>
       <p id="sv-meta" class="sv-meta"></p>
     </div>
+    <article id="sv-fav" class="sv-fav sv-paper" hidden></article>
     <div id="sv-grid" class="sv-grid"></div>
+    <p id="sv-none" class="sv-none" role="status" hidden>No hay ideas en este presupuesto. Prueba con otro.</p>
+    <section class="sv-howto" aria-labelledby="sv-howto-title">
+      <h2 id="sv-howto-title" class="sv-display">Cómo<br>acertar<span class="sv-peach" aria-hidden="true">.</span></h2>
+      <div><span class="sv-step">01</span><p>Elige una idea y cómprala en su tienda. wannit no vende nada.</p></div>
+      <div><span class="sv-step">02</span><p>Avisa en el grupo cuál has cogido, para que nadie repita.</p></div>
+      <div><span class="sv-step">03</span><p id="sv-secret">Shhh. Nadie ve quién ha abierto la lista.</p></div>
+    </section>
   </section>
   <section id="sv-error" class="sv-error" hidden>
     <div class="sv-error-art"><img src="illustrations/lamp.svg" alt="" width="108" height="108"></div>
@@ -37,11 +56,8 @@
   </section>
   <footer class="sv-footer">
     <img src="brand/wannit-symbol.png" alt="" width="44" height="44">
-    <div>
-      <h2 class="sv-display">¿Te toca a ti?</h2>
-      <p class="sv-hint">Guarda lo que te gusta de cualquier tienda y compártelo en un enlace. Gratis y sin cuenta.</p>
-    </div>
-    <a class="sv-link" href="https://martinzg16.github.io/wannit/#instalar" target="_blank" rel="noopener">Probar wannit <span aria-hidden="true">↗</span></a>
+    <p><strong>¿Te toca a ti?</strong> Guarda lo que te gusta de cualquier tienda y compártelo así. Gratis y sin cuenta.</p>
+    <a class="sv-shop sv-shop-ghost" href="https://martinzg16.github.io/wannit/#instalar" target="_blank" rel="noopener">Probar wannit <span aria-hidden="true">↗</span></a>
   </footer>
 </main>
 </body>
