@@ -34,7 +34,7 @@ document.querySelectorAll('.save-demo').forEach(button => button.addEventListene
  button.setAttribute('aria-pressed',String(saved)); button.textContent = saved ? '✓' : '+';
  notify(saved ? 'Guardado en esta demo. Así de fácil.' : 'Desmarcado en la demo. Tu wishlist real no cambia.');
 }));
-$('#copy-address').addEventListener('click', async () => {
+$('#copy-address')?.addEventListener('click', async () => {
  try { await navigator.clipboard.writeText('chrome://extensions'); notify('Dirección copiada. Pégala en la barra de Chrome.'); }
  catch { notify('Copia esta dirección: chrome://extensions'); }
 });
@@ -44,7 +44,7 @@ window.addEventListener('hashchange',revealTarget);revealTarget();
 // Reveal each section once; content stays available without JavaScript and with reduced motion.
 const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
 if(!motionPreference.matches && 'IntersectionObserver' in window){
- const sections=[...document.querySelectorAll('main > section:not(.hero)')].filter(node=>node.getBoundingClientRect().top>innerHeight);
+ const sections=[...document.querySelectorAll('main > section:not(.hero):not(.guided-install)')].filter(node=>node.getBoundingClientRect().top>innerHeight);
  const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target);}},{threshold:.05,rootMargin:'0px 0px -20px 0px'});
  sections.forEach(section=>{section.classList.add('motion-reveal');observer.observe(section);});
  motionPreference.addEventListener('change',event=>{if(event.matches){sections.forEach(section=>section.classList.add('is-visible'));observer.disconnect();}});
