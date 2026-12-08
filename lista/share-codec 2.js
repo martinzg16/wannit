@@ -1,0 +1,82 @@
+// Shared by the extension (who shares) and the public page (who receives).
+// The list travels inside the URL fragment (#…): browsers never send it to the server.
+export const SHARE_BASE = 'https://martinzg16.github.io/wannit/lista/';
+export const SHARE_VERSION = 1;
+export const LIMITS = { items: 60, title: 250, list: 80, from: 40, message: 280, notes: 300, url: 2000 };
+// Occasion keys the page knows how to theme (see share-theme.js). Unknown ones are dropped.
+export const OCCASION_KEYS = ['navidad', 'cumple', 'boda', 'porque-si'];
+const PREFIX = 'v1.';
+const TRACKING = /^(utm_[a-z]+|fbclid|gclid|gbraid|wbraid|dclid|msclkid|mc_[a-z]+|_ga|_gl|igshid)$/i;
+
+const text = (value, max) => String(value ?? '').normalize('NFC').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, max);
+export function safeUrl(value) {
+  try { const url = new URL(String(value ?? '')); return ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password ? url.href : ''; } catch { return ''; }
+}
+export function cleanShopUrl(value) {
+  const href = safeUrl(value); if (!href) return '';
+  const url = new URL(href);
+  for (const key of [...url.searchParams.keys()]) if (TRACKING.test(key)) url.searchParams.delete(key);
+  return url.href.length <= LIMITS.url ? url.href : '';
+}
+const price = value => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value < 1e9 ? Math.round(value * 100) / 100 : null;
+const currency = value => /^[A-Z]{3}$/.test(String(value ?? '')) ? value : 'EUR';
+
+/** Builds the minimal payload: only what a gift-giver needs. No ids, dates of saving, alerts or categories. */
+export function buildPayload({ listName, from = '', message = '', items = [], prices = true, notes = true, occasion = '', favorite = null, now = new Date() }) {
+  const shared = items.filter(item => item && !item.purchased && cleanShopUrl(item.url)).slice(0, LIMITS.items).map(item => {
+    const entry = { n: text(item.title, LIMITS.title) || 'Producto', u: cleanShopUrl(item.url) };
+    if (prices) {
+      const p = price(item.price);
+      if (p !== null) { entry.p = p; entry.c = currency(item.currency); const o = price(item.originalPrice); if (o !== null && o > p) entry.o = o; }
+    }
+    const image = safeUrl(item.image); if (image && image.length <= LIMITS.url) entry.g = image;
+    const note = notes ? text(item.notes, LIMITS.notes) : ''; if (note) entry.t = note;
+    if (favorite && item.id === favorite) entry.h = 1;
+    return entry;
+  });
+  const payload = { v: SHARE_VERSION, l: text(listName, LIMITS.list) || 'Mi lista', d: now.toISOString().slice(0, 10), i: shared };
+  const author = text(from, LIMITS.from); if (author) payload.f = author;
+  const note = text(message, LIMITS.message); if (note) payload.m = note;
+  if (OCCASION_KEYS.includes(occasion)) payload.k = occasion;
+  return payload;
+}
+
+/** Validates anything decoded from a URL: it comes from whoever wrote the link. */
+export function sanitizePayload(raw) {
+  if (!raw || typeof raw !== 'object' || raw.v !== SHARE_VERSION || !Array.isArray(raw.i)) throw new Error('invalid');
+  let favorite = false;
+  const items = raw.i.slice(0, LIMITS.items).map(item => {
+    const u = cleanShopUrl(item?.u); if (!u) return null;
+    const entry = { title: text(item.n, LIMITS.title) || 'Producto', url: u, price: price(item.p), currency: currency(item.c), originalPrice: price(item.o), image: safeUrl(item.g), notes: text(item.t, LIMITS.notes) };
+    if (entry.price === null || entry.originalPrice === null || entry.originalPrice <= entry.price) entry.originalPrice = null;
+    entry.favorite = item.h === 1 && !favorite; if (entry.favorite) favorite = true; // only the first one counts
+    return entry;
+  }).filter(Boolean);
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(raw.d) ? raw.d : '';
+  const occasion = OCCASION_KEYS.includes(raw.k) ? raw.k : '';
+  return { listName: text(raw.l, LIMITS.list) || 'Una lista', from: text(raw.f, LIMITS.from), message: text(raw.m, LIMITS.message), date, occasion, items };
+}
+
+const toBase64Url = bytes => { let binary = ''; for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const fromBase64Url = value => { const binary = atob(value.replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(binary, char => char.charCodeAt(0)); };
+async function pipe(bytes, stream) { return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer()); }
+
+export async function encodePayload(payload) {
+  const json = new TextEncoder().encode(JSON.stringify(payload));
+  return PREFIX + toBase64Url(await pipe(json, new CompressionStream('deflate-raw')));
+}
+export async function decodeFragment(fragment) {
+  const value = String(fragment ?? '').replace(/^#/, '');
+  if (!value.startsWith(PREFIX) || value.length > 200000 || !/^[A-Za-z0-9_-]+$/.test(value.slice(PREFIX.length))) throw new Error('invalid');
+  const bytes = await pipe(fromBase64Url(value.slice(PREFIX.length)), new DecompressionStream('deflate-raw'));
+  if (bytes.length > 1_000_000) throw new Error('invalid');
+  return sanitizePayload(JSON.parse(new TextDecoder().decode(bytes)));
+}
+export async function shareUrl(payload, base = SHARE_BASE) { return base + '#' + await encodePayload(payload); }
+
+export function money(value, code) {
+  if (value === null || value === undefined) return '';
+  try { return new Intl.NumberFormat('es-ES', { style: 'currency', currency: code }).format(value); }
+  catch { return `${Number(value).toFixed(2)} ${code}`; }
+}
+export function hostOf(url) { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } }

@@ -19,7 +19,7 @@ One click captures any product with its photo, price and link, from any store. G
 
 ## Get it
 
-wannit isn't on the Chrome Web Store yet. Download the extension (v0.14.0) from the [website](https://martinzg16.github.io/wannit/) and follow the six-step guided install. It takes about a minute and the page walks you through loading an unpacked extension, following [Chrome's official steps](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked).
+wannit isn't on the Chrome Web Store yet. Download the extension (v0.15.0) from the [website](https://martinzg16.github.io/wannit/) and follow the six-step guided install. It takes about a minute and the page walks you through loading an unpacked extension, following [Chrome's official steps](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked).
 
 ## About this repository
 

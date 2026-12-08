@@ -1,5 +1,7 @@
 // Occasions for a shared list (lienzo «Compartir · rediseño» y «Redes»).
 // Shared by the extension (who shares), the social images and the public page (who receives).
+// Texts are Spanish source keys: links carry only the occasion id, and occasion() translates at render time.
+import { t } from './i18n.js';
 export const OCCASIONS = {
   navidad: { label: 'Navidad', paper: '#f3ede3', accent: '#075056', seal: '#d94a00', band: '#0b3b37', ring: 'NAVIDAD {year} · CON CARIÑO', kicker: 'Navidad {year}', story: 'Lo que me pido esta Navidad', note: 'Por si os sirve de pista. Con cualquiera de estas acertáis seguro.' },
   cumple: { label: 'Cumpleaños', paper: '#fbeee4', accent: '#a83a00', seal: '#075056', band: '#16232a', ring: 'FELIZ CUMPLE · CON CARIÑO', kicker: 'Cumpleaños', story: 'Lo que me pido por mi cumple', note: 'Este año me pongo fácil. Elegid lo que queráis.' },
@@ -11,17 +13,17 @@ export const INK = '#16232a', MUTED = '#5b6866', CARD = '#fffdf8', LINE = '#ddd3
 export const TINTS = ['#dfe7e6', '#e3e9de', '#e4e6ee', '#efdfcf', '#ece6d8', '#dde4e6'];
 export const ILLUSTRATIONS = ['headphones', 'shoe', 'lamp', 'chair'];
 
-/** Theme with the year filled in. `date` is the share date (YYYY-MM-DD); unknown keys fall back to «Porque sí». */
+/** Theme with the year filled in and its texts in the current language. `date` is the share date (YYYY-MM-DD); unknown keys fall back to «Porque sí». */
 export function occasion(key, date = '') {
   const id = Object.hasOwn(OCCASIONS, key) ? key : DEFAULT_OCCASION, base = OCCASIONS[id];
   const year = /^\d{4}/.test(date) ? date.slice(0, 4) : String(new Date().getFullYear());
-  const fill = value => value.replace('{year}', year);
-  return { ...base, id, kicker: fill(base.kicker), ring: fill(base.ring) };
+  const fill = value => t(value, { year });
+  return { ...base, id, label: t(base.label), kicker: fill(base.kicker), ring: fill(base.ring), story: t(base.story), note: t(base.note) };
 }
 /** The seal's letter: first letter of the name, else of the list. */
 export const initial = (from, listName = '') => (String(from || listName || 'W').trim().match(/\p{L}|\p{N}/u)?.[0] || 'W').toLocaleUpperCase('es');
-/** Two lines for the big title: «La lista / de Martín» when there is a name, the list name otherwise. */
-export const titleOf = (from, listName) => from ? ['La lista', `de ${from}`] : [listName || 'Mi lista'];
+/** Two lines for the big title: «La lista / de Martín» («Martín’s / list») when there is a name, the list name otherwise. */
+export const titleOf = (from, listName) => from ? t('La lista\nde {name}').split('\n').map(line => line.replace('{name}', () => from)) : [listName || t('Mi lista')];
 
 const SVG = 'http://www.w3.org/2000/svg';
 let seals = 0;

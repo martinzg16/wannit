@@ -1,5 +1,7 @@
 // Shared by the extension (who shares) and the public page (who receives).
 // The list travels inside the URL fragment (#…): browsers never send it to the server.
+// The link format carries data only (no UI text), so each person sees it in their own language.
+import { t, locale } from './i18n.js';
 export const SHARE_BASE = 'https://martinzg16.github.io/wannit/lista/';
 export const SHARE_VERSION = 1;
 export const LIMITS = { items: 60, title: 250, list: 80, from: 40, message: 280, notes: 300, url: 2000 };
@@ -24,7 +26,7 @@ const currency = value => /^[A-Z]{3}$/.test(String(value ?? '')) ? value : 'EUR'
 /** Builds the minimal payload: only what a gift-giver needs. No ids, dates of saving, alerts or categories. */
 export function buildPayload({ listName, from = '', message = '', items = [], prices = true, notes = true, occasion = '', favorite = null, now = new Date() }) {
   const shared = items.filter(item => item && !item.purchased && cleanShopUrl(item.url)).slice(0, LIMITS.items).map(item => {
-    const entry = { n: text(item.title, LIMITS.title) || 'Producto', u: cleanShopUrl(item.url) };
+    const entry = { n: text(item.title, LIMITS.title) || t('Producto'), u: cleanShopUrl(item.url) };
     if (prices) {
       const p = price(item.price);
       if (p !== null) { entry.p = p; entry.c = currency(item.currency); const o = price(item.originalPrice); if (o !== null && o > p) entry.o = o; }
@@ -34,7 +36,7 @@ export function buildPayload({ listName, from = '', message = '', items = [], pr
     if (favorite && item.id === favorite) entry.h = 1;
     return entry;
   });
-  const payload = { v: SHARE_VERSION, l: text(listName, LIMITS.list) || 'Mi lista', d: now.toISOString().slice(0, 10), i: shared };
+  const payload = { v: SHARE_VERSION, l: text(listName, LIMITS.list) || t('Mi lista'), d: now.toISOString().slice(0, 10), i: shared };
   const author = text(from, LIMITS.from); if (author) payload.f = author;
   const note = text(message, LIMITS.message); if (note) payload.m = note;
   if (OCCASION_KEYS.includes(occasion)) payload.k = occasion;
@@ -47,14 +49,14 @@ export function sanitizePayload(raw) {
   let favorite = false;
   const items = raw.i.slice(0, LIMITS.items).map(item => {
     const u = cleanShopUrl(item?.u); if (!u) return null;
-    const entry = { title: text(item.n, LIMITS.title) || 'Producto', url: u, price: price(item.p), currency: currency(item.c), originalPrice: price(item.o), image: safeUrl(item.g), notes: text(item.t, LIMITS.notes) };
+    const entry = { title: text(item.n, LIMITS.title) || t('Producto'), url: u, price: price(item.p), currency: currency(item.c), originalPrice: price(item.o), image: safeUrl(item.g), notes: text(item.t, LIMITS.notes) };
     if (entry.price === null || entry.originalPrice === null || entry.originalPrice <= entry.price) entry.originalPrice = null;
     entry.favorite = item.h === 1 && !favorite; if (entry.favorite) favorite = true; // only the first one counts
     return entry;
   }).filter(Boolean);
   const date = /^\d{4}-\d{2}-\d{2}$/.test(raw.d) ? raw.d : '';
   const occasion = OCCASION_KEYS.includes(raw.k) ? raw.k : '';
-  return { listName: text(raw.l, LIMITS.list) || 'Una lista', from: text(raw.f, LIMITS.from), message: text(raw.m, LIMITS.message), date, occasion, items };
+  return { listName: text(raw.l, LIMITS.list) || t('Una lista'), from: text(raw.f, LIMITS.from), message: text(raw.m, LIMITS.message), date, occasion, items };
 }
 
 const toBase64Url = bytes => { let binary = ''; for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
@@ -76,7 +78,7 @@ export async function shareUrl(payload, base = SHARE_BASE) { return base + '#' +
 
 export function money(value, code) {
   if (value === null || value === undefined) return '';
-  try { return new Intl.NumberFormat('es-ES', { style: 'currency', currency: code }).format(value); }
+  try { return new Intl.NumberFormat(locale(), { style: 'currency', currency: code }).format(value); }
   catch { return `${Number(value).toFixed(2)} ${code}`; }
 }
 export function hostOf(url) { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } }
