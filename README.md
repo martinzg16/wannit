@@ -35,6 +35,10 @@ A direct download, a six-step install guide with locally saved progress, install
 
 The welcome only opens on a fresh install and never interrupts updates. Its scenes are illustrations: no sign-up prompts and no sample data added to your collection.
 
+### Languages
+
+The site is written in English. `i18n.js` shows it in Spanish when the visitor's system language is Spanish, and English for everything else. The EN/ES switcher in the header overrides that and is remembered on the device. If you change or add copy, add its Spanish to the dictionary in `i18n.js`, or that text will show in English on the Spanish site.
+
 ### Local preview
 
 Serve this folder with any static HTTP server. Publishing to GitHub Pages is a separate step from building the DEV extension.

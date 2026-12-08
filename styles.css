@@ -21,3 +21,13 @@
 
 .hero{position:relative;overflow:hidden}.hero-visual{isolation:auto}.hero-brand-ghost{width:540px;height:540px;inset:auto;top:-130px;right:-110px;z-index:-1;opacity:.05}.hero .hero-grid{position:relative;isolation:isolate}.steps article{position:relative;overflow:hidden}.steps article:after{content:'';position:absolute;right:-26px;top:-26px;width:130px;height:130px;background:url('assets/wannit-symbol.png') center/contain no-repeat;filter:brightness(0) invert(1);opacity:.06;pointer-events:none}.final-cta{position:relative;isolation:isolate;overflow:hidden}.final-cta:before,.final-cta:after{content:'';position:absolute;width:360px;height:360px;background:url('assets/wannit-symbol.png') center/contain no-repeat;filter:brightness(0) invert(1);opacity:.07;z-index:-1;pointer-events:none}.final-cta:before{left:-120px;bottom:-120px}.final-cta:after{right:-120px;top:-140px}@media(prefers-reduced-motion:no-preference){.final-cta:before{animation:wannit-breathe 16s ease-in-out infinite}}
 .tiles-art>svg{height:100px;min-height:0}.tiles-caption{margin-top:3px;line-height:1.4}
+
+/* Language switcher (injected by i18n.js) */
+.lang-switch{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:#fff}
+.lang-switch button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:600;letter-spacing:.04em;padding:6px 10px;border-radius:999px;cursor:pointer;transition:background .2s var(--ease),color .2s var(--ease)}
+.lang-switch button:hover{color:var(--ink)}
+.lang-switch button[aria-pressed="true"]{background:var(--pale);color:var(--teal)}
+.lang-switch button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.nav>.lang-switch{margin-left:auto}
+.nav>.lang-switch+.button{margin-left:0}
+@media(max-width:800px){.lang-switch button{font-size:11px;padding:5px 8px}}
