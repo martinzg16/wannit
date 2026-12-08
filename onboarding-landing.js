@@ -5,8 +5,8 @@ const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.p
 const message=document.querySelector('#mobile-install-note');message.hidden=!mobile;
 const acquisition=document.querySelector('#acquisition-bar');
 for(const link of document.querySelectorAll('[data-start-install]')){
- if(mobile){link.removeAttribute('download');link.href='#instalar';link.textContent='Continuar en ordenador ↗';}
+ if(mobile){link.removeAttribute('download');link.href='#instalar';link.textContent='Continue on a computer ↗';}
  link.addEventListener('click',event=>{if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;if(mobile){event.preventDefault();}else guide.startDownload();root.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});});
 }
 if('IntersectionObserver' in window){new IntersectionObserver(entries=>{acquisition.hidden=entries.some(e=>e.isIntersecting);},{threshold:0}).observe(root);}
-const copy=document.querySelector('#copy-install-link');copy.addEventListener('click',async()=>{const url='https://martinzg16.github.io/wannit/#instalar';try{await navigator.clipboard.writeText(url);copy.textContent='Enlace copiado ✓';}catch{copy.textContent=url;}});
+const copy=document.querySelector('#copy-install-link');copy.addEventListener('click',async()=>{const url='https://martinzg16.github.io/wannit/#instalar';try{await navigator.clipboard.writeText(url);copy.textContent='Link copied ✓';}catch{copy.textContent=url;}});
