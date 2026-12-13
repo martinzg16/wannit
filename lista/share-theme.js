@@ -33,9 +33,9 @@ export function sealSvg({ letter, ring, color, size = 112, rotate = -8 }) {
   for (const [k, v] of Object.entries({ width: size, height: size, viewBox: '0 0 120 120', 'aria-hidden': 'true', class: 'wn-seal' })) svg.setAttribute(k, v);
   svg.style.transform = `rotate(${rotate}deg)`;
   const defs = node('defs', {}), path = node('path', { id, d: 'M60,60 m-49,0 a49,49 0 1,1 98,0 a49,49 0 1,1 -98,0' }); defs.append(path);
-  const text = node('text', { 'font-family': 'Space Grotesk, sans-serif', 'font-size': '9.5', 'font-weight': '700', 'letter-spacing': '3.2', fill: '#ffffff' }), on = node('textPath', { href: `#${id}` });
+  const text = node('text', { 'font-family': 'Instrument Sans, sans-serif', 'font-size': '9.5', 'font-weight': '700', 'letter-spacing': '3.2', fill: '#ffffff' }), on = node('textPath', { href: `#${id}` });
   on.textContent = `${ring} · ${ring} ·`; text.append(on);
-  const letterNode = node('text', { x: '60', y: '74', 'text-anchor': 'middle', 'font-family': 'Archivo, sans-serif', 'font-weight': '800', 'font-size': '40', fill: '#ffffff' }); letterNode.textContent = letter;
+  const letterNode = node('text', { x: '60', y: '74', 'text-anchor': 'middle', 'font-family': 'Instrument Serif, Georgia, serif', 'font-weight': '400', 'font-size': '46', fill: '#ffffff' }); letterNode.textContent = letter;
   svg.append(node('circle', { cx: 60, cy: 60, r: 58, fill: color }), node('circle', { cx: 60, cy: 60, r: 41, fill: 'none', stroke: '#ffffff', 'stroke-opacity': '.55', 'stroke-dasharray': '2 4' }), defs, text, letterNode);
   return svg;
 }
