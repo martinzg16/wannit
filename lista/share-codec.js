@@ -1,5 +1,7 @@
 // Shared by the extension (who shares) and the public page (who receives).
-// The list travels inside the URL fragment (#…): browsers never send it to the server.
+// Long links: the list travels inside the URL fragment (#…), compressed.
+// Short links (#s.<id>.<key>): the list is stored encrypted in Supabase; the key only lives in the fragment,
+// which browsers never send, so the server keeps text it cannot read. Long links keep working.
 // The link format carries data only (no UI text), so each person sees it in their own language.
 import { t, locale } from './i18n.js';
 export const SHARE_BASE = 'https://martinzg16.github.io/wannit/lista/';
@@ -7,7 +9,9 @@ export const SHARE_VERSION = 1;
 export const LIMITS = { items: 60, title: 250, list: 80, from: 40, message: 280, notes: 300, url: 2000 };
 // Occasion keys the page knows how to theme (see share-theme.js). Unknown ones are dropped.
 export const OCCASION_KEYS = ['navidad', 'cumple', 'boda', 'porque-si'];
-const PREFIX = 'v1.';
+const PREFIX = 'v1.', SHORT = 's.';
+// Publishable key: it can only call create_share/get_share (see supabase/shared-lists.sql).
+export const SHARE_STORE = { url: 'https://dlvdnscxsugdvtewebif.supabase.co', key: 'sb_publishable_bp-K4tR0qgwHXPy-zkKgew_nZs70_WM' };
 const TRACKING = /^(utm_[a-z]+|fbclid|gclid|gbraid|wbraid|dclid|msclkid|mc_[a-z]+|_ga|_gl|igshid)$/i;
 
 const text = (value, max) => String(value ?? '').normalize('NFC').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, max);
@@ -63,18 +67,49 @@ const toBase64Url = bytes => { let binary = ''; for (let i = 0; i < bytes.length
 const fromBase64Url = value => { const binary = atob(value.replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(binary, char => char.charCodeAt(0)); };
 async function pipe(bytes, stream) { return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer()); }
 
-export async function encodePayload(payload) {
-  const json = new TextEncoder().encode(JSON.stringify(payload));
-  return PREFIX + toBase64Url(await pipe(json, new CompressionStream('deflate-raw')));
+const deflate = payload => pipe(new TextEncoder().encode(JSON.stringify(payload)), new CompressionStream('deflate-raw'));
+async function inflate(bytes) {
+  const json = await pipe(bytes, new DecompressionStream('deflate-raw'));
+  if (json.length > 1_000_000) throw new Error('invalid');
+  return sanitizePayload(JSON.parse(new TextDecoder().decode(json)));
 }
-export async function decodeFragment(fragment) {
+export async function encodePayload(payload) { return PREFIX + toBase64Url(await deflate(payload)); }
+
+async function rpc(name, body, store, fetcher) {
+  const response = await fetcher(`${store.url}/rest/v1/rpc/${name}`, { method: 'POST', headers: { apikey: store.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (!response.ok) throw new Error(`share store ${response.status}`);
+  return response.json();
+}
+/** Encrypts the list with a fresh AES-GCM key, stores the ciphertext and returns the fragment «s.<id>.<key>». */
+export async function encodeShort(payload, { store = SHARE_STORE, fetcher = fetch } = {}) {
+  const rawKey = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await crypto.subtle.importKey('raw', rawKey, 'AES-GCM', false, ['encrypt']);
+  const sealed = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, await deflate(payload)));
+  const data = new Uint8Array(iv.length + sealed.length); data.set(iv); data.set(sealed, iv.length);
+  const id = await rpc('create_share', { data: toBase64Url(data) }, store, fetcher);
+  if (typeof id !== 'string' || !/^[A-Za-z0-9]{6,16}$/.test(id)) throw new Error('share store id');
+  return `${SHORT}${id}.${toBase64Url(rawKey)}`;
+}
+async function decodeShort(value, store, fetcher) {
+  const [, id, encodedKey] = value.match(/^s\.([A-Za-z0-9]{6,16})\.([A-Za-z0-9_-]{22})$/) || [];
+  if (!id) throw new Error('invalid');
+  const data = await rpc('get_share', { id }, store, fetcher);
+  if (typeof data !== 'string' || !/^[A-Za-z0-9_-]+$/.test(data)) throw new Error('gone');
+  const bytes = fromBase64Url(data), key = await crypto.subtle.importKey('raw', fromBase64Url(encodedKey), 'AES-GCM', false, ['decrypt']);
+  return inflate(new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.subarray(0, 12) }, key, bytes.subarray(12))));
+}
+export async function decodeFragment(fragment, { store = SHARE_STORE, fetcher = fetch } = {}) {
   const value = String(fragment ?? '').replace(/^#/, '');
+  if (value.startsWith(SHORT)) return decodeShort(value, store, fetcher);
   if (!value.startsWith(PREFIX) || value.length > 200000 || !/^[A-Za-z0-9_-]+$/.test(value.slice(PREFIX.length))) throw new Error('invalid');
-  const bytes = await pipe(fromBase64Url(value.slice(PREFIX.length)), new DecompressionStream('deflate-raw'));
-  if (bytes.length > 1_000_000) throw new Error('invalid');
-  return sanitizePayload(JSON.parse(new TextDecoder().decode(bytes)));
+  return inflate(fromBase64Url(value.slice(PREFIX.length)));
 }
+/** Long, self-contained link (no network). Used for the live preview and as a fallback. */
 export async function shareUrl(payload, base = SHARE_BASE) { return base + '#' + await encodePayload(payload); }
+/** Short link; falls back to the long one if the store cannot be reached. */
+export async function shortShareUrl(payload, { base = SHARE_BASE, ...options } = {}) {
+  try { return base + '#' + await encodeShort(payload, options); } catch { return shareUrl(payload, base); }
+}
 
 export function money(value, code) {
   if (value === null || value === undefined) return '';
